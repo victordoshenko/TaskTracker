@@ -1,0 +1,16 @@
+C:\Users\admin\Projects\Java\ReactSpring2\src\main\java\com\example\tasktracker\entity\Task.java
+C:\Users\admin\Projects\Java\ReactSpring2\src\main\java\com\example\tasktracker\dto\CreateTaskDto.java
+C:\Users\admin\Projects\Java\ReactSpring2\src\main\java\com\example\tasktracker\mapper\TaskMapper.java
+C:\Users\admin\Projects\Java\ReactSpring2\src\main\java\com\example\tasktracker\service\UserService.java
+C:\Users\admin\Projects\Java\ReactSpring2\src\main\java\com\example\tasktracker\controller\TaskController.java
+C:\Users\admin\Projects\Java\ReactSpring2\src\main\java\com\example\tasktracker\entity\User.java
+C:\Users\admin\Projects\Java\ReactSpring2\src\main\java\com\example\tasktracker\controller\UserController.java
+C:\Users\admin\Projects\Java\ReactSpring2\src\main\java\com\example\tasktracker\TaskTrackerApplication.java
+C:\Users\admin\Projects\Java\ReactSpring2\src\main\java\com\example\tasktracker\exception\GlobalExceptionHandler.java
+C:\Users\admin\Projects\Java\ReactSpring2\src\main\java\com\example\tasktracker\repository\TaskRepository.java
+C:\Users\admin\Projects\Java\ReactSpring2\src\main\java\com\example\tasktracker\dto\TaskDto.java
+C:\Users\admin\Projects\Java\ReactSpring2\src\main\java\com\example\tasktracker\dto\UserDto.java
+C:\Users\admin\Projects\Java\ReactSpring2\src\main\java\com\example\tasktracker\mapper\UserMapper.java
+C:\Users\admin\Projects\Java\ReactSpring2\src\main\java\com\example\tasktracker\repository\UserRepository.java
+C:\Users\admin\Projects\Java\ReactSpring2\src\main\java\com\example\tasktracker\enums\TaskStatus.java
+C:\Users\admin\Projects\Java\ReactSpring2\src\main\java\com\example\tasktracker\service\TaskService.java
