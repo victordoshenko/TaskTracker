@@ -3,6 +3,9 @@ package com.example.tasktracker.dto;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import com.example.tasktracker.enums.RoleType;
+
+import java.util.Set;
 
 /**
  * DTO для пользователя
@@ -18,6 +21,8 @@ public class UserDto {
     @NotBlank(message = "Email is required")
     @Email(message = "Email should be valid")
     private String email;
+
+    private Set<RoleType> roles;
 
     // Конструкторы
     public UserDto() {}
@@ -58,12 +63,21 @@ public class UserDto {
         this.email = email;
     }
 
+    public Set<RoleType> getRoles() {
+        return roles;
+    }
+
+    public void setRoles(Set<RoleType> roles) {
+        this.roles = roles;
+    }
+
     @Override
     public String toString() {
         return "UserDto{" +
                 "id='" + id + '\'' +
                 ", username='" + username + '\'' +
                 ", email='" + email + '\'' +
+                ", roles=" + roles +
                 '}';
     }
 }

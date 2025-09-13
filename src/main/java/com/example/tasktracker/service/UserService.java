@@ -1,10 +1,12 @@
 package com.example.tasktracker.service;
 
+import com.example.tasktracker.dto.CreateUserDto;
 import com.example.tasktracker.dto.UserDto;
 import com.example.tasktracker.entity.User;
 import com.example.tasktracker.mapper.UserMapper;
 import com.example.tasktracker.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -17,11 +19,13 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
 
     @Autowired
-    public UserService(UserRepository userRepository, UserMapper userMapper) {
+    public UserService(UserRepository userRepository, UserMapper userMapper, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.userMapper = userMapper;
+        this.passwordEncoder = passwordEncoder;
     }
 
     /**
@@ -56,6 +60,28 @@ public class UserService {
                         return Mono.error(new RuntimeException("Email already exists"));
                     }
                     User user = userMapper.toEntityForCreate(userDto);
+                    return userRepository.save(user);
+                })
+                .map(userMapper::toDto);
+    }
+
+    /**
+     * Создать пользователя с паролем
+     */
+    public Mono<UserDto> create(CreateUserDto createUserDto) {
+        return userRepository.existsByUsername(createUserDto.getUsername())
+                .flatMap(usernameExists -> {
+                    if (usernameExists) {
+                        return Mono.error(new RuntimeException("Username already exists"));
+                    }
+                    return userRepository.existsByEmail(createUserDto.getEmail());
+                })
+                .flatMap(emailExists -> {
+                    if (emailExists) {
+                        return Mono.error(new RuntimeException("Email already exists"));
+                    }
+                    User user = userMapper.toEntityFromCreateDto(createUserDto);
+                    user.setPassword(passwordEncoder.encode(createUserDto.getPassword()));
                     return userRepository.save(user);
                 })
                 .map(userMapper::toDto);

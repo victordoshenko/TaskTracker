@@ -5,6 +5,7 @@ import com.example.tasktracker.dto.TaskDto;
 import com.example.tasktracker.dto.UserDto;
 import com.example.tasktracker.entity.Task;
 import com.example.tasktracker.entity.User;
+import com.example.tasktracker.enums.RoleType;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import javax.annotation.processing.Generated;
@@ -12,8 +13,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-09-08T00:32:50+0300",
-    comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.43.0.v20250819-1513, environment: Java 21.0.8 (Eclipse Adoptium)"
+    date = "2025-09-13T14:34:39+0300",
+    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 24.0.2 (Oracle Corporation)"
 )
 @Component
 public class TaskMapperImpl implements TaskMapper {
@@ -66,7 +67,7 @@ public class TaskMapperImpl implements TaskMapper {
             task.setObserverIds( new LinkedHashSet<String>( set ) );
         }
         task.setAuthor( userDtoToUser( taskDto.getAuthor() ) );
-        task.setAssignee( userDtoToUser( taskDto.getAssignee() ) );
+        task.setAssignee( userDtoToUser1( taskDto.getAssignee() ) );
         task.setObservers( userDtoSetToUserSet( taskDto.getObservers() ) );
 
         return task;
@@ -99,6 +100,10 @@ public class TaskMapperImpl implements TaskMapper {
         userDto.setId( user.getId() );
         userDto.setUsername( user.getUsername() );
         userDto.setEmail( user.getEmail() );
+        Set<RoleType> set = user.getRoles();
+        if ( set != null ) {
+            userDto.setRoles( new LinkedHashSet<RoleType>( set ) );
+        }
 
         return userDto;
     }
@@ -126,6 +131,46 @@ public class TaskMapperImpl implements TaskMapper {
         user.setId( userDto.getId() );
         user.setUsername( userDto.getUsername() );
         user.setEmail( userDto.getEmail() );
+        Set<RoleType> set = userDto.getRoles();
+        if ( set != null ) {
+            user.setRoles( new LinkedHashSet<RoleType>( set ) );
+        }
+
+        return user;
+    }
+
+    protected User userDtoToUser1(UserDto userDto) {
+        if ( userDto == null ) {
+            return null;
+        }
+
+        User user = new User();
+
+        user.setId( userDto.getId() );
+        user.setUsername( userDto.getUsername() );
+        user.setEmail( userDto.getEmail() );
+        Set<RoleType> set = userDto.getRoles();
+        if ( set != null ) {
+            user.setRoles( new LinkedHashSet<RoleType>( set ) );
+        }
+
+        return user;
+    }
+
+    protected User userDtoToUser2(UserDto userDto) {
+        if ( userDto == null ) {
+            return null;
+        }
+
+        User user = new User();
+
+        user.setId( userDto.getId() );
+        user.setUsername( userDto.getUsername() );
+        user.setEmail( userDto.getEmail() );
+        Set<RoleType> set = userDto.getRoles();
+        if ( set != null ) {
+            user.setRoles( new LinkedHashSet<RoleType>( set ) );
+        }
 
         return user;
     }
@@ -137,7 +182,7 @@ public class TaskMapperImpl implements TaskMapper {
 
         Set<User> set1 = new LinkedHashSet<User>( Math.max( (int) ( set.size() / .75f ) + 1, 16 ) );
         for ( UserDto userDto : set ) {
-            set1.add( userDtoToUser( userDto ) );
+            set1.add( userDtoToUser2( userDto ) );
         }
 
         return set1;

@@ -20,6 +20,9 @@ public interface TaskMapper {
     /**
      * Преобразование TaskDto в Task
      */
+    @Mapping(target = "author.password", ignore = true)
+    @Mapping(target = "assignee.password", ignore = true)
+    @Mapping(target = "observers[].password", ignore = true)
     Task toEntity(TaskDto taskDto);
 
     /**

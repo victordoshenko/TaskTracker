@@ -9,6 +9,7 @@
 - **Java 17**
 - **Spring Boot 3.2.0**
 - **Spring WebFlux** (реактивное программирование)
+- **Spring Security** (аутентификация и авторизация)
 - **Spring Data MongoDB Reactive**
 - **MongoDB 7.0**
 - **MapStruct** (маппинг объектов)
@@ -23,6 +24,8 @@
 - `String id` - уникальный идентификатор
 - `String username` - имя пользователя
 - `String email` - электронная почта
+- `String password` - пароль (зашифрован)
+- `Set<RoleType> roles` - роли пользователя (ROLE_USER, ROLE_MANAGER)
 
 #### Task (Задача)
 - `String id` - уникальный идентификатор
@@ -40,20 +43,23 @@
 
 ### API Endpoints
 
-#### User API
-- `GET /api/users` - получить всех пользователей
-- `GET /api/users/{id}` - получить пользователя по ID
-- `POST /api/users` - создать пользователя
-- `PUT /api/users/{id}` - обновить пользователя
-- `DELETE /api/users/{id}` - удалить пользователя
+#### Auth API
+- `POST /api/auth/register` - регистрация нового пользователя (публичный)
 
-#### Task API
-- `GET /api/tasks` - получить все задачи (с вложенными сущностями)
-- `GET /api/tasks/{id}` - получить задачу по ID (с вложенными сущностями)
-- `POST /api/tasks` - создать задачу
-- `PUT /api/tasks/{id}` - обновить задачу
-- `POST /api/tasks/{id}/observers/{observerId}` - добавить наблюдателя
-- `DELETE /api/tasks/{id}` - удалить задачу
+#### User API (требует аутентификации)
+- `GET /api/users` - получить всех пользователей (ROLE_USER, ROLE_MANAGER)
+- `GET /api/users/{id}` - получить пользователя по ID (ROLE_USER, ROLE_MANAGER)
+- `POST /api/users` - создать пользователя (ROLE_USER, ROLE_MANAGER)
+- `PUT /api/users/{id}` - обновить пользователя (ROLE_USER, ROLE_MANAGER)
+- `DELETE /api/users/{id}` - удалить пользователя (ROLE_USER, ROLE_MANAGER)
+
+#### Task API (требует аутентификации)
+- `GET /api/tasks` - получить все задачи (ROLE_USER, ROLE_MANAGER)
+- `GET /api/tasks/{id}` - получить задачу по ID (ROLE_USER, ROLE_MANAGER)
+- `POST /api/tasks` - создать задачу (ROLE_MANAGER)
+- `PUT /api/tasks/{id}` - обновить задачу (ROLE_MANAGER)
+- `POST /api/tasks/{id}/observers/{observerId}` - добавить наблюдателя (ROLE_USER, ROLE_MANAGER)
+- `DELETE /api/tasks/{id}` - удалить задачу (ROLE_MANAGER)
 
 ## Запуск приложения
 
@@ -91,20 +97,30 @@
 
 ## Тестирование API
 
-### Создание пользователя
+### Регистрация пользователя
 ```bash
-curl -X POST http://localhost:8080/api/users \
+curl -X POST http://localhost:8080/api/auth/register \
   -H "Content-Type: application/json" \
   -d '{
     "username": "testuser",
-    "email": "test@example.com"
+    "email": "test@example.com",
+    "password": "password123",
+    "roles": ["ROLE_USER"]
   }'
 ```
 
-### Создание задачи
+### Аутентификация
+Приложение использует HTTP Basic аутентификацию. Все запросы к защищенным эндпоинтам должны содержать заголовок Authorization.
+
+**Пользователи по умолчанию:**
+- `user/password` - роль ROLE_USER
+- `manager/password` - роль ROLE_MANAGER
+
+### Создание задачи (требует роль MANAGER)
 ```bash
 curl -X POST http://localhost:8080/api/tasks \
   -H "Content-Type: application/json" \
+  -u manager:password \
   -d '{
     "name": "Test Task",
     "description": "This is a test task",
@@ -113,12 +129,49 @@ curl -X POST http://localhost:8080/api/tasks \
   }'
 ```
 
-### Получение всех задач
+### Получение всех задач (требует аутентификации)
 ```bash
-curl -X GET http://localhost:8080/api/tasks
+curl -X GET http://localhost:8080/api/tasks \
+  -u user:password
 ```
 
+### Получение всех пользователей (требует аутентификации)
+```bash
+curl -X GET http://localhost:8080/api/users \
+  -u user:password
+```
+
+### Проверка статуса приложения
+```bash
+curl -X GET http://localhost:8080/
+```
+
+### Автоматическое тестирование API
+Для удобства тестирования создан скрипт `test-api.sh`:
+
+```bash
+# Сделать скрипт исполняемым
+chmod +x test-api.sh
+
+# Запустить тесты
+./test-api.sh
+```
+
+Скрипт автоматически протестирует:
+- Публичные эндпоинты
+- Регистрацию пользователя
+- Аутентификацию
+- Авторизацию по ролям
+- Создание задач
+- Эндпоинты мониторинга
+
 ## Особенности реализации
+
+### Spring Security
+- HTTP Basic аутентификация
+- Ролевая авторизация (ROLE_USER, ROLE_MANAGER)
+- Шифрование паролей с помощью BCrypt
+- Защита всех эндпоинтов кроме регистрации
 
 ### Реактивная парадигма
 - Все контроллеры возвращают `Mono` или `Flux`
@@ -180,5 +233,9 @@ src/
 - ✅ Docker Compose для MongoDB
 - ✅ Валидация данных
 - ✅ Обработка исключений
+- ✅ Spring Security с аутентификацией и авторизацией
+- ✅ Ролевая модель (ROLE_USER, ROLE_MANAGER)
+- ✅ Шифрование паролей
+- ✅ Защита API эндпоинтов
 
 Приложение готово к использованию и дальнейшему развитию.
